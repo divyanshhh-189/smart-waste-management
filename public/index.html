@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Waste Management</title>
+
+  <!-- GOOGLE MAPS -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA36EsSYKUJE4L7QQE7PyqLJvbkx1hVrLs"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #e8f5e9;
+      padding: 30px;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+    }
+    button {
+      padding: 10px 20px;
+      background: green;
+      color: white;
+      border: none;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    pre {
+      background: white;
+      padding: 15px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>♻️ Smart Waste Management System</h2>
+
+<textarea id="waste" placeholder="Describe waste (plastic bottle, food waste...)"></textarea>
+<br>
+<button onclick="analyzeWaste()">Analyze Text Waste</button>
+
+<br><br>
+
+<input type="file" id="image">
+<br>
+<button onclick="analyzeImage()">Analyze Image Waste</button>
+
+<h3>Result:</h3>
+<pre id="result"></pre>
+
+<h3>Nearby Dustbins</h3>
+<div id="map" style="height:300px"></div>
+
+<br>
+<a href="dashboard.html">View IoT Dashboard</a>
+
+<script>
+async function analyzeWaste() {
+  const waste = document.getElementById("waste").value;
+
+  const res = await fetch("/analyze-waste", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ waste })
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = data;
+}
+
+async function analyzeImage() {
+  const formData = new FormData();
+  formData.append("image", document.getElementById("image").files[0]);
+
+  const res = await fetch("/analyze-image", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = data;
+}
+
+/* GOOGLE MAP */
+function initMap() {
+  const map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 28.61, lng: 77.23 },
+    zoom: 14
+  });
+
+  new google.maps.Marker({
+    position: { lat: 28.61, lng: 77.23 },
+    map: map,
+    title: "Dustbin Location"
+  });
+}
+
+initMap();
+</script>
+
+</body>
+</html>
